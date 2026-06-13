@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>বাংলা ফুটবল কমেন্টারি AI — Live</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<!-- ═══════════ HEADER + NAVBAR ═══════════ -->
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="/">
+      <span class="brand-ball">⚽</span>
+      <span class="brand-text">
+        <span class="brand-bn">বাংলা ফুটবল কমেন্টারি</span>
+        <span class="brand-ai">AI</span>
+      </span>
+    </a>
+    <nav class="navbar" id="navbar">
+      <a href="#live"        class="nav-link active">🏟 লাইভ স্কোর</a>
+      <a href="#robot"       class="nav-link">🤖 রোবট ধারাভাষ্যকার</a>
+      <a href="#feed"        class="nav-link">📜 ধারাভাষ্য</a>
+      <a href="#stats"       class="nav-link">📊 পরিসংখ্যান</a>
+      <a href="#viz"         class="nav-link">📈 ভিজ্যুয়াল</a>
+      <a href="#chatbot"     class="nav-link">💬 চ্যাটবট</a>
+      <a href="/history"     class="nav-link">🗂 হিস্টরি</a>
+      <a href="/admin/login" class="nav-link nav-admin">🔐 Admin</a>
+    </nav>
+    <button class="nav-toggle" onclick="document.getElementById('navbar').classList.toggle('open')">☰</button>
+  </div>
+</header>
+
+<!-- ═══════════ HERO SCOREBOARD ═══════════ -->
+<section class="hero" id="live">
+  <div class="floodlight fl-left"></div>
+  <div class="floodlight fl-right"></div>
+  <div class="container">
+    <div class="hero-eyebrow">
+      <span class="live-dot" id="live-dot"></span>
+      <span id="match-status-text">ম্যাচের অপেক্ষায়...</span>
+    </div>
+
+    <div class="broadcast-board" id="broadcast-board">
+      <div class="bb-team">
+        <div class="bb-team-name" id="home-name">HOME</div>
+        <div class="bb-score" id="home-score">0</div>
+      </div>
+      <div class="bb-center">
+        <div class="bb-minute"><span id="match-minute">0</span>′</div>
+        <div class="bb-vs">VS</div>
+      </div>
+      <div class="bb-team">
+        <div class="bb-team-name" id="away-name">AWAY</div>
+        <div class="bb-score" id="away-score">0</div>
+      </div>
+    </div>
+
+    <div class="momentum-wrap" id="momentum-wrap" style="display:none">
+      <div class="momentum-labels">
+        <span id="mo-home-label">HOME</span>
+        <span class="momentum-title">⚡ ম্যাচ মোমেন্টাম (শেষ ১০ মিনিট)</span>
+        <span id="mo-away-label">AWAY</span>
+      </div>
+      <div class="momentum-bar">
+        <div class="momentum-home" id="mo-home" style="width:50%"><b id="mo-home-pct">50%</b></div>
+        <div class="momentum-away" id="mo-away" style="width:50%"><b id="mo-away-pct">50%</b></div>
+      </div>
+    </div>
+
+    <div class="winprob-wrap" id="winprob-wrap" style="display:none">
+      <span class="wp-title">📉 জয়ের সম্ভাবনা (লাইভ):</span>
+      <span class="wp-item" id="wp-home">—</span>
+      <span class="wp-item wp-draw" id="wp-draw">—</span>
+      <span class="wp-item" id="wp-away">—</span>
+    </div>
+
+    <div class="reaction-bar" id="reaction-bar" style="display:none">
+      <button class="react-btn" onclick="react('❤️')">❤️ <b id="rc-❤️">0</b></button>
+      <button class="react-btn" onclick="react('🔥')">🔥 <b id="rc-🔥">0</b></button>
+      <button class="react-btn" onclick="react('😮')">😮 <b id="rc-😮">0</b></button>
+      <button class="react-btn" onclick="react('👏')">👏 <b id="rc-👏">0</b></button>
+      <button class="react-btn" onclick="react('😢')">😢 <b id="rc-😢">0</b></button>
+    </div>
+
+    <div class="sound-gate" id="sound-gate">
+      <button class="btn btn-gold btn-lg" onclick="enableSound()">🔊 সাউন্ড চালু করুন — রোবটের ধারাভাষ্য শুনুন</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ ROBOT COMMENTATOR ═══════════ -->
+<section class="section section-robot" id="robot">
+  <div class="container">
+    <h2 class="section-title"><span class="title-bar"></span>রোবট ধারাভাষ্যকার <span class="title-en">AI Robot Commentator</span></h2>
+
+    <div class="robot-stage">
+      <div class="robot" id="robot">
+        <div class="robot-antenna"><div class="robot-antenna-tip"></div></div>
+        <div class="robot-head">
+          <div class="robot-visor">
+            <div class="robot-eye" id="eye-l"></div>
+            <div class="robot-eye" id="eye-r"></div>
+          </div>
+          <div class="robot-mouth" id="robot-mouth">
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+        <div class="robot-body">
+          <div class="robot-chest" id="robot-chest">⚽</div>
+        </div>
+        <div class="robot-shadow"></div>
+      </div>
+
+      <div class="speech-wrap">
+        <div class="speech-bubble" id="speech-bubble">
+          <div class="speech-label" id="speech-label">রোবট প্রস্তুত</div>
+          <div class="speaker-badge" id="speaker-badge" style="display:none">🎙 <span id="speaker-name">নাবনীতা</span> বলছেন</div>
+          <p class="speech-bn" id="speech-bn">অ্যাডমিন ধারাভাষ্য যোগ করলেই আমি বাংলায় পড়ে শোনাব! 🎙</p>
+          <p class="speech-en" id="speech-en">Waiting for the first commentary from the studio...</p>
+        </div>
+        <div class="speech-controls">
+          <button class="btn btn-gold" id="btn-replay" onclick="replayLatest()">🔁 আবার শোনাও</button>
+          <label class="auto-toggle">
+            <input type="checkbox" id="auto-speak" checked>
+            <span>নতুন ধারাভাষ্য এলে স্বয়ংক্রিয়ভাবে শোনাও</span>
+          </label>
+          <span class="duo-note">🎙🎙 দুই ধারাভাষ্যকার: নাবনীতা (নারী) + প্রদীপ (পুরুষ) — বড় মুহূর্তে দুজনেই কথা বলেন!</span>
+        </div>
+        <audio id="tts-audio"></audio>
+        <audio id="analysis-audio"></audio>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ COMMENTARY FEED ═══════════ -->
+<section class="section" id="feed">
+  <div class="container">
+    <h2 class="section-title"><span class="title-bar"></span>ধারাভাষ্যের ইতিহাস <span class="title-en">Commentary Timeline</span></h2>
+    <div class="feed-list" id="feed-list">
+      <div class="feed-empty">এখনও কোনো ধারাভাষ্য নেই — ম্যাচ শুরু হলেই এখানে লাইভ আপডেট আসবে।</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ STATISTICS ═══════════ -->
+<section class="section" id="stats">
+  <div class="container">
+    <h2 class="section-title"><span class="title-bar"></span>ম্যাচ পরিসংখ্যান <span class="title-en">Match Statistics</span></h2>
+    <div class="heat-card" id="heat-card" style="display:none">
+      <div class="stat-team">🔥 আলোচিত খেলোয়াড় (Player Heat List)</div>
+      <div id="heat-list"></div>
+    </div>
+    <div class="stats-grid" id="stats-grid">
+      <div class="feed-empty">পরিসংখ্যান লোড হবে ম্যাচ শুরু হলে।</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ VISUALIZATION ═══════════ -->
+<section class="section" id="viz">
+  <div class="container">
+    <h2 class="section-title"><span class="title-bar"></span>ম্যাচ ভিজ্যুয়ালাইজেশন <span class="title-en">Match Charts</span></h2>
+
+    <div class="viz-card">
+      <div class="viz-title">⏱ ইভেন্ট টাইমলাইন — কখন কী ঘটেছে এক নজরে</div>
+      <div class="viz-legend"><span id="tl-home-lg" class="lg lg-home">HOME (উপরে)</span><span id="tl-away-lg" class="lg lg-away">AWAY (নিচে)</span></div>
+      <div id="timeline-chart" class="chart-box"><div class="feed-empty">ম্যাচ শুরু হলে চার্ট আসবে</div></div>
+    </div>
+
+    <div class="viz-card">
+      <div class="viz-title">📈 স্কোর প্রগ্রেশন — গোলের সাথে সাথে ম্যাচ কীভাবে বদলেছে</div>
+      <div id="score-chart" class="chart-box"><div class="feed-empty">গোল হলে গ্রাফ আঁকা হবে</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ CHATBOT ═══════════ -->
+<section class="section" id="chatbot">
+  <div class="container">
+    <h2 class="section-title"><span class="title-bar"></span>ম্যাচ অ্যানালিস্ট চ্যাটবট <span class="title-en">Ask the AI Analyst</span></h2>
+    <div class="chat-card">
+      <div class="chat-window" id="chat-window">
+        <div class="bubble bot">আসসালামু আলাইকুম! আমি আপনার ম্যাচ বিশ্লেষক 🤖 — স্কোর, গোলদাতা, কার্ড, যেকোনো মিনিটের ঘটনা জিজ্ঞেস করুন!</div>
+      </div>
+      <div class="chips chips-scroll">
+        <button class="chip" onclick="ask('বর্তমান স্কোর কত?')">স্কোর কত?</button>
+        <button class="chip" onclick="ask('score koto?')">score koto? (Banglish)</button>
+        <button class="chip" onclick="ask('শেষ গোল কে করেছে?')">শেষ গোল কে?</button>
+        <button class="chip" onclick="ask('gol ke korlo?')">gol ke korlo?</button>
+        <button class="chip" onclick="ask('jora gol ke korlo?')">jora gol ke?</button>
+        <button class="chip" onclick="ask('কয়টা হলুদ কার্ড হয়েছে?')">হলুদ কার্ড?</button>
+        <button class="chip" onclick="ask('lal card keu peyeche?')">lal card?</button>
+        <button class="chip" onclick="ask('৬৭ মিনিটে কী হয়েছিল?')">৬৭ মিনিটে কী?</button>
+        <button class="chip" onclick="ask('ke jitbe?')">ke jitbe? 📉</button>
+        <button class="chip" onclick="ask('খেলা কত মিনিট চলছে?')">কত মিনিট চলছে?</button>
+        <button class="chip" onclick="ask('পেনাল্টি হয়েছে কি?')">পেনাল্টি?</button>
+        <button class="chip" onclick="ask('kornar koyta holo?')">kornar koyta?</button>
+        <button class="chip" onclick="ask('bodli hoyeche?')">bodli hoyeche?</button>
+        <button class="chip" onclick="ask('সর্বশেষ ঘটনা কী?')">সর্বশেষ ঘটনা?</button>
+        <button class="chip" onclick="ask('match summary dao')">summary dao 📋</button>
+        <button class="chip" onclick="ask('পরিসংখ্যান দেখাও')">পরিসংখ্যান 📊</button>
+        <button class="chip" onclick="ask('কারা খেলছে?')">কারা খেলছে?</button>
+      </div>
+      <div class="chat-input">
+        <input type="text" id="chat-q" placeholder="আপনার প্রশ্ন লিখুন... (বাংলা/English)"
+               onkeydown="if(event.key==='Enter')sendChat()">
+        <button class="btn btn-gold" onclick="sendChat()">পাঠান ➤</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ FOOTER ═══════════ -->
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <div class="footer-brand">⚽ বাংলা ফুটবল কমেন্টারি AI</div>
+      <p class="footer-desc">রিয়েল-টাইম NLP ভিত্তিক ফুটবল ধারাভাষ্য সিস্টেম — ইংরেজি কমেন্টারি স্বয়ংক্রিয়ভাবে বাংলায় অনুবাদ হয়ে রোবট কণ্ঠে শোনা যায়।</p>
+    </div>
+    <div>
+      <div class="footer-head">প্রযুক্তি</div>
+      <ul class="footer-list">
+        <li>🧠 NLP Translation — opus-mt-en-to-bn</li>
+        <li>🎙 Voice — bn-BD-NabanitaNeural</li>
+        <li>🐍 Python + Flask + SQLite</li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-head">লিংক</div>
+      <ul class="footer-list">
+        <li><a href="#live">লাইভ স্কোর</a></li>
+        <li><a href="#robot">রোবট ধারাভাষ্যকার</a></li>
+        <li><a href="/admin/login">অ্যাডমিন প্যানেল</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">Final Year Project © 2026 — Bangla Football Commentary AI · NLP Based Voice Commentary System</div>
+</footer>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

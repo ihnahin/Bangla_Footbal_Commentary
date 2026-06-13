@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel — বাংলা ফুটবল কমেন্টারি AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="admin-body">
+
+<!-- ═══════════ ADMIN HEADER ═══════════ -->
+<header class="site-header admin-header">
+  <div class="header-inner">
+    <a class="brand" href="/admin">
+      <span class="brand-ball">🎛</span>
+      <span class="brand-text">
+        <span class="brand-bn">স্টুডিও কন্ট্রোল রুম</span>
+        <span class="brand-ai">ADMIN</span>
+      </span>
+    </a>
+    <nav class="navbar">
+      <span class="nav-link admin-user">👤 {{ username }}</span>
+      <a href="/" target="_blank" class="nav-link">🖥 দর্শক পেজ দেখুন</a>
+      <a href="/admin/logout" class="nav-link nav-admin">🚪 লগআউট</a>
+    </nav>
+  </div>
+</header>
+
+<main class="admin-main container">
+
+  <!-- Live scoreboard preview -->
+  <div class="admin-board">
+    <div class="ab-team"><span id="a-home-name">—</span><b id="a-home-score">0</b></div>
+    <div class="ab-mid"><span id="a-minute">0′</span><span class="ab-live" id="a-status">NO MATCH</span></div>
+    <div class="ab-team"><b id="a-away-score">0</b><span id="a-away-name">—</span></div>
+  </div>
+
+  <div class="admin-grid">
+
+    <!-- ── Match Setup ── -->
+    <div class="panel">
+      <h3 class="panel-title">🏟 নতুন ম্যাচ শুরু করুন</h3>
+      <div class="form-row">
+        <div class="fld"><label>হোম টিম (Home Team)</label><input id="f-home" type="text" placeholder="Bangladesh"></div>
+        <div class="fld"><label>অ্যাওয়ে টিম (Away Team)</label><input id="f-away" type="text" placeholder="India"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-gold" onclick="createMatch()">🏆 ম্যাচ শুরু</button>
+        <button class="btn btn-red" onclick="endMatch()">🏁 ম্যাচ শেষ</button>
+      </div>
+      <div class="msg" id="msg-match"></div>
+    </div>
+
+    <!-- ── Minute Control ── -->
+    <div class="panel">
+      <h3 class="panel-title">⏱ ম্যাচের মিনিট আপডেট</h3>
+      <div class="form-row">
+        <div class="fld"><label>বর্তমান মিনিট</label><input id="f-set-minute" type="number" min="0" max="130" value="0"></div>
+      </div>
+      <button class="btn btn-gold" onclick="setMinute()">মিনিট সেট করুন</button>
+      <div class="msg" id="msg-minute"></div>
+    </div>
+  </div>
+
+  <!-- ── QUICK-TAP LIVE CONSOLE ── -->
+  <div class="panel panel-wide qt-panel">
+    <h3 class="panel-title">⚡ কুইক-ট্যাপ লাইভ কনসোল <span class="panel-hint">(টিভি দেখতে দেখতে এক ট্যাপে ইভেন্ট — ঘড়ি নিজে নিজে চলে)</span></h3>
+
+    <div class="qt-clock-row">
+      <div class="qt-clock" id="qt-clock">00′</div>
+      <button class="btn btn-gold" id="qt-clock-btn" onclick="toggleClock()">▶ ঘড়ি চালু</button>
+      <div class="fld qt-setmin">
+        <input id="qt-set" type="number" min="0" max="130" placeholder="মিনিট সেট">
+      </div>
+      <button class="btn btn-red" onclick="setClockFromInput()">সেট</button>
+      <span class="qt-hint">ঘড়ি চললে প্রতি ৬০ সেকেন্ডে মিনিট +১ হয় এবং দর্শক স্কোরবোর্ডে আপডেট যায়</span>
+    </div>
+
+    <div class="qt-grid">
+      <button class="qt-btn qt-goal" onclick="quickTap('goal')">⚽<span>গোল</span></button>
+      <button class="qt-btn" onclick="quickTap('penalty_goal')">🎯<span>পেনাল্টি গোল</span></button>
+      <button class="qt-btn" onclick="quickTap('big_chance')">💥<span>বড় সুযোগ</span></button>
+      <button class="qt-btn" onclick="quickTap('shot_on_target')">🎯<span>লক্ষ্যে শট</span></button>
+      <button class="qt-btn" onclick="quickTap('shot_off_target')">↗<span>শট মিস</span></button>
+      <button class="qt-btn" onclick="quickTap('save')">🧤<span>সেভ</span></button>
+      <button class="qt-btn" onclick="quickTap('great_save')">🦸<span>দারুণ সেভ</span></button>
+      <button class="qt-btn" onclick="quickTap('pass')">➡<span>পাস</span></button>
+      <button class="qt-btn" onclick="quickTap('corner')">🚩<span>কর্নার</span></button>
+      <button class="qt-btn" onclick="quickTap('free_kick')">🦶<span>ফ্রি কিক</span></button>
+      <button class="qt-btn" onclick="quickTap('foul')">⚠<span>ফাউল</span></button>
+      <button class="qt-btn" onclick="quickTap('offside')">🚩<span>অফসাইড</span></button>
+      <button class="qt-btn qt-yellow" onclick="quickTap('yellow_card')">🟨<span>হলুদ কার্ড</span></button>
+      <button class="qt-btn qt-red" onclick="quickTap('red_card')">🟥<span>লাল কার্ড</span></button>
+      <button class="qt-btn" onclick="quickTap('substitution')">🔄<span>বদলি</span></button>
+      <button class="qt-btn" onclick="quickTap('var_check')">📺<span>VAR</span></button>
+    </div>
+
+    <div class="qt-flow">
+      <span class="qt-flow-label">ম্যাচ ফ্লো (সরাসরি প্রকাশ হয়):</span>
+      <button class="btn btn-sm-flow" onclick="instantPublish('kick_off')">🏁 কিক অফ</button>
+      <button class="btn btn-sm-flow" onclick="instantPublish('half_time')">🔔 হাফ টাইম</button>
+      <button class="btn btn-sm-flow" onclick="instantPublish('second_half_start')">▶ ২য়ার্ধ</button>
+      <button class="btn btn-sm-flow" onclick="instantPublish('injury_time')">⏱ +টাইম</button>
+      <button class="btn btn-sm-flow qt-ft" onclick="instantPublish('full_time')">🏁 ফুল টাইম + অটো সামারি</button>
+    </div>
+  </div>
+
+  <!-- ── Add Event + Commentary ── -->
+  <div class="panel panel-wide">
+    <h3 class="panel-title">🎙 ইভেন্ট + ধারাভাষ্য যোগ করুন <span class="panel-hint">(পাইপলাইন: English → বাংলা অনুবাদ → কণ্ঠস্বর → দর্শক পেজ)</span></h3>
+
+    <div class="voice-input-row">
+      <button class="btn btn-red" id="mic-btn" onclick="toggleMic()">🎤 ভয়েস ইনপুট (মুখে বলুন)</button>
+      <select id="mic-lang">
+        <option value="bn-BD" selected>🇧🇩 বাংলা</option>
+        <option value="en-US">🇬🇧 English</option>
+      </select>
+      <span class="mic-status" id="mic-status">যেমন বলুন: "২৭ মিনিটে জামালের গোল" বা "goal by Jamal at 27"</span>
+    </div>
+    <div class="mic-transcript" id="mic-transcript" style="display:none"></div>
+
+    <div class="form-row form-row-4">
+      <div class="fld"><label>মিনিট</label><input id="e-minute" type="number" min="0" max="130" value="1"></div>
+      <div class="fld"><label>ইভেন্ট</label>
+        <select id="e-type" onchange="onEventChange()">
+          <optgroup label="⚽ গোল ও আক্রমণ (Goals & Attack)">
+            <option value="goal">⚽ Goal — গোল</option>
+            <option value="penalty_goal">🎯 Penalty Goal — পেনাল্টি থেকে গোল</option>
+            <option value="own_goal">🥅 Own Goal — আত্মঘাতী গোল</option>
+            <option value="assist">🅰 Assist — এ্যাসিস্ট</option>
+            <option value="big_chance">💥 Big Chance — বড় সুযোগ</option>
+            <option value="shot_on_target">🎯 Shot on Target — লক্ষ্যে শট</option>
+            <option value="shot_off_target">↗ Shot off Target — লক্ষ্যভ্রষ্ট শট</option>
+            <option value="woodwork">🧱 Hit the Post/Bar — পোস্টে/বারে</option>
+            <option value="header">🤕 Header — হেডার</option>
+            <option value="volley">🚀 Volley — ভলি</option>
+          </optgroup>
+          <optgroup label="🔄 বল মুভমেন্ট (Build-up Play)">
+            <option value="pass">➡ Pass — পাস (কে কাকে দিল)</option>
+            <option value="through_ball">⤴ Through Ball — থ্রু বল</option>
+            <option value="cross">↪ Cross — ক্রস</option>
+            <option value="dribble">🌀 Dribble — ড্রিবল</option>
+            <option value="counter_attack">⚡ Counter Attack — কাউন্টার অ্যাটাক</option>
+            <option value="possession">🔵 Possession — বল দখল</option>
+          </optgroup>
+          <optgroup label="🧤 রক্ষণ ও গোলকিপিং (Defense & GK)">
+            <option value="save">🧤 Save — সেভ</option>
+            <option value="great_save">🦸 Great Save — দুর্দান্ত সেভ</option>
+            <option value="tackle">🛡 Tackle — ট্যাকেল</option>
+            <option value="interception">✂ Interception — ইন্টারসেপশন</option>
+            <option value="clearance">🚀 Clearance — ক্লিয়ারেন্স</option>
+            <option value="block">🧱 Block — ব্লক</option>
+            <option value="offside">🚩 Offside — অফসাইড</option>
+          </optgroup>
+          <optgroup label="⭕ সেট পিস (Set Pieces)">
+            <option value="corner">🚩 Corner — কর্নার</option>
+            <option value="free_kick">🦶 Free Kick — ফ্রি কিক</option>
+            <option value="penalty">⭕ Penalty Awarded — পেনাল্টি</option>
+            <option value="penalty_miss">❌ Penalty Miss — পেনাল্টি মিস</option>
+            <option value="penalty_save">🧤 Penalty Save — পেনাল্টি সেভ</option>
+            <option value="throw_in">🤾 Throw In — থ্রো ইন</option>
+            <option value="goal_kick">🥅 Goal Kick — গোল কিক</option>
+          </optgroup>
+          <optgroup label="🟨 কার্ড ও ফাউল (Discipline)">
+            <option value="foul">⚠ Foul — ফাউল (কে কাকে করল)</option>
+            <option value="yellow_card">🟨 Yellow Card — হলুদ কার্ড</option>
+            <option value="second_yellow">🟨🟥 Second Yellow — দ্বিতীয় হলুদ</option>
+            <option value="red_card">🟥 Red Card — লাল কার্ড</option>
+            <option value="var_check">📺 VAR Check — ভিএআর চেক</option>
+          </optgroup>
+          <optgroup label="⏱ ম্যাচ ফ্লো (Match Flow)">
+            <option value="kick_off">🏁 Kick Off — খেলা শুরু</option>
+            <option value="half_time">🔔 Half Time — হাফ টাইম</option>
+            <option value="second_half_start">▶ 2nd Half Start — দ্বিতীয়ার্ধ শুরু</option>
+            <option value="injury_time">⏱ Injury Time — ইনজুরি টাইম</option>
+            <option value="full_time">🏁 Full Time — ফুল টাইম</option>
+            <option value="substitution">🔄 Substitution — বদলি (কে নামল/উঠল)</option>
+            <option value="injury">🚑 Injury — চোট</option>
+            <option value="commentary">🎤 General Commentary — সাধারণ ধারাভাষ্য</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="fld"><label id="lbl-p1">খেলোয়াড় ১ (মূল)</label><input id="e-player" type="text" placeholder="Jamal Bhuyan"></div>
+      <div class="fld"><label>টিম</label><input id="e-team" type="text" placeholder="Bangladesh"></div>
+    </div>
+    <div class="form-row">
+      <div class="fld"><label id="lbl-p2">খেলোয়াড় ২ (ঐচ্ছিক — পাস পেল / ফাউলের শিকার / মাঠ ছাড়ল)</label>
+        <input id="e-player2" type="text" placeholder="Rakib Hossain"></div>
+      <div class="fld" style="justify-content:flex-end">
+        <button class="btn btn-red" style="margin-top:1.4rem" onclick="testVoice()">🎙 ভয়েস টেস্ট করুন (NabanitaNeural)</button>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="fld"><label>🎚 ধারাভাষ্যের মেজাজ (Mood / Intensity)</label>
+        <select id="e-mood">
+          <option value="normal" selected>🎙 স্বাভাবিক (Normal)</option>
+          <option value="excited">🔥 উত্তেজনাপূর্ণ (Excited)</option>
+          <option value="calm">😌 শান্ত (Calm)</option>
+        </select>
+      </div>
+      <div class="fld" style="justify-content:flex-end">
+        <button class="btn btn-gold" style="margin-top:1.4rem" onclick="generateSummary()">📋 ম্যাচ সামারি তৈরি করুন (NLP Summary)</button>
+      </div>
+    </div>
+
+    <div class="fld">
+      <label>📝 সম্পূর্ণ ইংরেজি ধারাভাষ্য লিখুন (১.৫ – ২ লাইন) — খালি রাখলে AI নিজে বানাবে</label>
+      <textarea id="e-commentary" rows="3"
+        placeholder="Example: What an absolutely sensational strike from Jamal Bhuyan in the 27th minute! He picked the ball up thirty yards out, danced past two defenders and unleashed an unstoppable rocket into the top corner — Bangladesh have the lead and this stadium has erupted!"></textarea>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-gold btn-lg" id="btn-publish" onclick="addEvent()">📡 প্রকাশ করুন (Publish to Audience)</button>
+    </div>
+    <div class="msg" id="msg-event"></div>
+
+    <!-- Preview of what was just published -->
+    <div class="publish-preview" id="publish-preview" style="display:none">
+      <div class="pp-row"><span class="pp-tag">EN</span><p id="pp-en"></p></div>
+      <div class="pp-row"><span class="pp-tag pp-bn">বাং</span><p id="pp-bn"></p></div>
+      <div class="pp-row" id="pp-audio-row"><span class="pp-tag">🔊</span>
+        <audio id="pp-audio" controls></audio>
+        <span id="pp-audio-status"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Recent feed ── -->
+  <div class="panel panel-wide">
+    <h3 class="panel-title">📜 সর্বশেষ প্রকাশিত ধারাভাষ্য</h3>
+    <div class="feed-list" id="admin-feed">
+      <div class="feed-empty">এখনও কিছু প্রকাশ হয়নি।</div>
+    </div>
+  </div>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-bottom">Studio Control Room © 2026 — Bangla Football Commentary AI</div>
+</footer>
+
+<script src="{{ url_for('static', filename='admin.js') }}"></script>
+</body>
+</html>

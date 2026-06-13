@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Login — বাংলা ফুটবল কমেন্টারি AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="login-body">
+
+<div class="login-stage">
+  <div class="floodlight fl-left"></div>
+  <div class="floodlight fl-right"></div>
+
+  <div class="login-card">
+    <div class="login-logo">⚽</div>
+    <h1 class="login-title">অ্যাডমিন লগইন</h1>
+    <p class="login-sub">Studio Control Room — শুধুমাত্র অ্যাডমিন প্রবেশ করতে পারবেন</p>
+
+    {% if error %}
+    <div class="login-error">⚠ {{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="/admin/login" class="login-form">
+      <label>ইউজারনেম (Username)</label>
+      <input type="text" name="username" placeholder="admin" required autofocus>
+      <label>পাসওয়ার্ড (Password)</label>
+      <input type="password" name="password" placeholder="••••••••" required>
+      <button type="submit" class="btn btn-gold btn-lg btn-block">🔐 লগইন করুন</button>
+    </form>
+
+    <a class="login-back" href="/">← দর্শক পেজে ফিরে যান</a>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ম্যাচ হিস্টরি — বাংলা ফুটবল কমেন্টারি AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="/">
+      <span class="brand-ball">⚽</span>
+      <span class="brand-text">
+        <span class="brand-bn">ম্যাচ হিস্টরি</span>
+        <span class="brand-ai">ARCHIVE</span>
+      </span>
+    </a>
+    <nav class="navbar">
+      <a href="/" class="nav-link">🏟 লাইভ ম্যাচ</a>
+      <a href="/admin/login" class="nav-link nav-admin">🔐 Admin</a>
+    </nav>
+  </div>
+</header>
+
+<section class="section">
+  <div class="container">
+    <h2 class="section-title"><span class="title-bar"></span>সব ম্যাচের আর্কাইভ <span class="title-en">All Matches</span></h2>
+    <div id="match-list" class="feed-list" style="max-height:none">
+      <div class="feed-empty">লোড হচ্ছে...</div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="footer-bottom">Match Archive © 2026 — Bangla Football Commentary AI</div>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+async function loadMatches() {
+  const res = await fetch("/api/matches");
+  const d = await res.json();
+  const list = $("match-list");
+  if (!d.matches || !d.matches.length) {
+    list.innerHTML = '<div class="feed-empty">এখনও কোনো ম্যাচ খেলা হয়নি।</div>';
+    return;
+  }
+  list.innerHTML = d.matches.map(m => `
+    <div class="feed-item ${m.status === 'live' ? 't-goal' : ''}">
+      <div class="feed-meta">
+        <span class="tag ${m.status === 'live' ? 'summary-tag' : ''}">${m.status === 'live' ? '🔴 LIVE' : '🏁 শেষ'}</span>
+        <span class="tag minute">ম্যাচ #${m.id}</span>
+        <span class="tag">${esc(m.created_at || '')}</span>
+      </div>
+      <div class="feed-bn" style="font-size:1.25rem">
+        ${esc(m.home_team)} <b style="color:var(--gold)">${m.home_score} - ${m.away_score}</b> ${esc(m.away_team)}
+      </div>
+      <div style="display:flex;gap:.6rem;margin-top:.7rem;flex-wrap:wrap">
+        <button class="feed-play" onclick="toggleDetails(${m.id})">📜 টাইমলাইন দেখুন</button>
+        <a class="feed-play" style="text-decoration:none" href="/report/${m.id}" target="_blank">📄 PDF রিপোর্ট</a>
+      </div>
+      <div id="details-${m.id}" style="display:none;margin-top:1rem;border-top:1px dashed var(--line);padding-top:.8rem"></div>
+    </div>
+  `).join("");
+}
+
+async function toggleDetails(id) {
+  const box = $("details-" + id);
+  if (box.style.display === "block") { box.style.display = "none"; return; }
+  box.style.display = "block";
+  box.innerHTML = '<div class="feed-empty">লোড হচ্ছে...</div>';
+  const res = await fetch(`/api/match/${id}/full`);
+  const d = await res.json();
+  const comms = (d.commentaries || []).slice().reverse();
+  box.innerHTML = comms.length ? comms.map(c => `
+    <div style="padding:.5rem 0;border-bottom:1px dashed var(--line)">
+      <span class="tag minute">⏱ ${c.minute}′</span>
+      <span class="tag">${esc((c.event_type||'').replace(/_/g,' '))}</span>
+      <div class="feed-bn" style="font-size:.95rem;margin-top:.35rem">${esc(c.bangla_text)}</div>
+      ${c.audio_file ? `<button class="feed-play" onclick="new Audio('/audio/${c.audio_file}').play()">🔊 শুনুন</button>` : ''}
+    </div>`).join("") : '<div class="feed-empty">কোনো ধারাভাষ্য নেই।</div>';
+}
+
+loadMatches();
+</script>
+</body>
+</html>
